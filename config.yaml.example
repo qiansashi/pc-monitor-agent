@@ -1,0 +1,28 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+  read_timeout: 15s
+  write_timeout: 15s
+
+logging:
+  level: info
+  format: json
+  file: ""
+
+collector:
+  interval: 5s
+  enabled_collectors:
+    - cpu
+    - memory
+    - disk
+    - network
+    - gpu
+    - fans
+    - pcie
+  cache_ttl: 1s
+
+web:
+  enabled: true
+  static_path: ./web/dist
+  theme: dark
+  update_interval: 1000

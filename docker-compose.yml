@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  pc-monitor-agent:
+    build: .
+    container_name: pc-monitor-agent
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/etc/pc-monitor-agent/config.yaml:ro
+      - /sys:/sys:ro
+      - /proc:/proc:ro
+    privileged: true
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+    networks:
+      - monitor-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-storage:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - pc-monitor-agent
+    networks:
+      - monitor-network
+
+networks:
+  monitor-network:
+    driver: bridge
+
+volumes:
+  grafana-storage:
